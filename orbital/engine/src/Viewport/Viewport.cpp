@@ -64,4 +64,12 @@ namespace engine {
   GraphicsDevice * Viewport::getGraphics() const {
     return m_pGraphics;
   }
+
+  uint32_t Viewport::getUserId() const {
+    return m_assignedUserId;
+  }
+
+  void Viewport::setUserId(uint32_t id) {
+    m_assignedUserId = id;
+  }
 } // namespace engine

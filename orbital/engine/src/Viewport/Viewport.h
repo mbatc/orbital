@@ -42,6 +42,10 @@ namespace engine {
     Renderer *            getRenderer() const;
     bfc::GraphicsDevice * getGraphics() const;
 
+    uint32_t getUserId() const;
+
+    void setUserId(uint32_t id);
+
     /// Get the input devices exposed by this viewport.
     virtual bfc::Map<bfc::String, bfc::InputDevice*> getInputDevices() = 0;
 
@@ -57,6 +61,8 @@ namespace engine {
 
     bfc::Vec2i m_size;
     bfc::Events m_events;
+
+    uint32_t m_assignedUserId = 0;
 
     bfc::Ref<Renderer> m_pRenderer;
   };

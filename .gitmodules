@@ -24,4 +24,4 @@
 	url = https://github.com/KhronosGroup/OpenCL-Headers.git
 [submodule "vendor/sol2"]
 	path = vendor/sol2
-	url = https://github.com/ThePhD/sol2.git
+	url = https://github.com/mbatc/sol2.git

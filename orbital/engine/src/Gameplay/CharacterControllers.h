@@ -35,9 +35,12 @@ namespace components {
 }
 
 namespace engine {
-  struct CharacterContollerLevelSystem
+  class CharacterContollerLevelSystem
     : public engine::ILevelUpdate
     , public engine::ILevelActivate {
+  public:
+    CharacterContollerLevelSystem();
+
     void update(engine::Level * pLevel, bfc::Timestamp dt) override;
     void activate(Level * pLevel) override;
   };

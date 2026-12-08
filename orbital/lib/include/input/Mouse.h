@@ -1,7 +1,7 @@
 #pragma once
 
-#include "InputDevice.h"
 #include "../math/MathTypes.h"
+#include "InputDevice.h"
 
 namespace bfc {
   class Events;
@@ -18,7 +18,7 @@ namespace bfc {
   };
 
   enum CursorIcon {
-    CursorIcon_None = -1,
+    CursorIcon_None  = -1,
     CursorIcon_Arrow = 0,
     CursorIcon_TextInput,
     CursorIcon_ResizeAll,
@@ -34,9 +34,9 @@ namespace bfc {
   class BFC_API Mouse : public InputDevice {
   public:
     Mouse();
-    Mouse(Events* pEvents);
+    Mouse(Events * pEvents);
 
-    void attachTo(Events* pEvents) override;
+    void attachTo(Events * pEvents) override;
 
     Vec2 getPosition() const;
     Vec2 getLastPosition() const;
@@ -75,4 +75,4 @@ namespace bfc {
 
   /// Set cursor visibility.
   BFC_API void setCursorVisible(bool visible);
-}
+} // namespace bfc

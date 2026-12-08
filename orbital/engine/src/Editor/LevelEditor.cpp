@@ -119,19 +119,11 @@ namespace engine {
 
     m_pAppListener = pApp->addListener();
 
-    m_pAppListener->on([=](events::OnLevelActivated const & e) {
-      BFC_LOG_INFO("LevelEditor", "Level activated. Setting editor viewport level.");
-      // TODO: May not want to always sync the editor level with the active level.
-      //       e.g. editing a sub-level in an external window?
-      m_pEditorViewport->setLevel(e.pLevel);
-      m_pGameViewport->setLevel(e.pLevel);
-    });
-
     auto pInitCmdList = pGraphicDevice->createCommandList();
     pInitCmdList->setDebugName("LevelEditor init");
 
     // Render the editor viewport to the main window.
-    activateViewport(m_pEditorViewport);
+    activateViewport(m_pEditorViewport, EditorUserID);
 
     // Init ui context rendering.
     m_uiContext.init(pInitCmdList.get());
@@ -205,6 +197,9 @@ namespace engine {
   void LevelEditor::loop(Application * pApp) {
     auto pLevels     = pApp->findSubsystem<LevelManager>();
 
+    m_pEditorViewport->setLevel(pLevels->getActiveLevel());
+    m_pGameViewport->setLevel(pLevels->getActiveLevel());
+
     m_uiContext.beginFrame(rendering::getMainWindow()->getSize());
 
     drawUI(pLevels);
@@ -214,7 +209,10 @@ namespace engine {
     m_pDrawData = ImGui::GetDrawData();
 
     // Route inputs to active viewport
-    routeInputsToActiveViewport(rendering::getMainWindow()->getEvents());
+    routeInputsToActiveViewport(
+      rendering::getMainWindow()->getEvents(),
+      pLevels->getSimulateState() == SimulateState_Playing ? 0 : EditorUserID
+    );
 
     // Apply camera controls
     m_pEditorViewport->camera.update(pApp->getDeltaTime());
@@ -258,13 +256,13 @@ namespace engine {
     }
   }
 
-  void LevelEditor::routeInputsToActiveViewport(Events * pEvents) {
+  void LevelEditor::routeInputsToActiveViewport(Events * pEvents, uint32_t gameUserId) {
     bool viewportWantsInput = false;
     if (m_gameViewportWantsInput) {
-      activateViewport(m_pGameViewport);
+      activateViewport(m_pGameViewport, gameUserId);
       viewportWantsInput = m_gameViewportWantsInput;
     } else if (m_editorViewportWantsInput) {
-      activateViewport(m_pEditorViewport);
+      activateViewport(m_pEditorViewport, EditorUserID);
       viewportWantsInput = m_editorViewportWantsInput;
     }
 
@@ -392,7 +390,7 @@ namespace engine {
     return changed;
   }
 
-  void LevelEditor::activateViewport(bfc::Ref<Viewport> pNewViewport) {
+  void LevelEditor::activateViewport(bfc::Ref<Viewport> pNewViewport, uint32_t userId) {
     if (m_pActiveViewport == pNewViewport) {
       return;
     }
@@ -401,13 +399,13 @@ namespace engine {
 
     if (m_pActiveViewport != nullptr) {
       for (auto [name, pDevice] : m_pActiveViewport->getInputDevices()) {
-        inputs::setInputDevice(name, nullptr);
+        inputs::setInputDevice(name, nullptr, m_pActiveViewport->getUserId());
       }
     }
 
-    if (pNewViewport != nullptr) {
+    if (pNewViewport != nullptr && pNewViewport->getUserId() == userId) {
       for (auto [name, pDevice] : pNewViewport->getInputDevices()) {
-        inputs::setInputDevice(name, pDevice);
+        inputs::setInputDevice(name, pDevice, pNewViewport->getUserId());
       }
     }
 
@@ -570,26 +568,7 @@ namespace engine {
     }
 
     if (desiredState != pLevels->getSimulateState()) {
-      bool activateGameViewport   = pLevels->getSimulateState() == SimulateState_Stopped;
-      bool activateEditorViewport = desiredState == SimulateState_Stopped;
-
       pLevels->setSimulateState(desiredState);
-
-      if (activateEditorViewport) {
-        m_pEditorViewport->setLevel(pLevels->getActiveLevel());
-        activateViewport(m_pEditorViewport);
-      } else if (activateGameViewport) {
-        auto pInitCmdList = rendering::createCommandList();
-        pInitCmdList->setDebugName("LevelEditor init game viewport");
-        auto pRenderer    = bfc::NewRef<DeferredRenderer>(pInitCmdList.get());
-        rendering::registerRenderer(pRenderer);
-
-        auto pGameViewport = NewRef<GameViewport>(pRenderer);
-        rendering::getDevice()->submit(std::move(pInitCmdList));
-
-        pGameViewport->setLevel(pLevels->getActiveLevel());
-        activateViewport(pGameViewport);
-      }
     }
 
     if (ImGui::BeginMenu("File")) {

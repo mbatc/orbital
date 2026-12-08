@@ -382,7 +382,15 @@ namespace bfc {
     }
 
     template<typename T>
-    bfc::Vector3<T> quatToYpr(Quaternion<T> const & orientation) {
+    bfc::Vector3<T> quatToYawPitch(Quaternion<T> const & orientation) {
+      const auto fwd = orientation * forward<T>;
+      T          pitch = std::asin(clamp<T>(fwd.y, -1, 1));
+      T          yaw = std::atan2(-fwd.x, -fwd.z);
+      return {yaw, pitch, T(0) };
+    }
+
+    template<typename T>
+    bfc::Vector3<T> quatToYpr(Quaternion<T> const & orientation, bool zeroRoll = false) {
       bfc::Vec3d pyr = glm::eulerAngles(orientation);
       return { pyr.y, pyr.x, pyr.z };
     }

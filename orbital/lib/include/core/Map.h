@@ -209,7 +209,10 @@ namespace bfc {
     }
 
     Value& operator[](Key const& key) {
-      return getOrAdd(key);
+      if constexpr (std::is_default_constructible_v<Value>)
+        return getOrAdd(key);
+      else
+        return get(key);
     }
 
     Value const& operator[](Key const& key) const {

@@ -19,6 +19,8 @@ namespace engine {
 
   class LevelEditor : public Subsystem {
   public:
+    inline static const uint32_t EditorUserID = std::numeric_limits<uint32_t>::max();
+
     struct {
       bfc::Setting<bfc::URI> startupLevel;
 
@@ -95,7 +97,8 @@ namespace engine {
     static bool drawAssetSelector(bfc::StringView const & name, AssetHandle * pHandle, bfc::type_index const & assetType,
                                   bfc::StringView const & emptyPreview = "[ None ]");
 
-    void activateViewport(bfc::Ref<Viewport>);
+    // Activate a viewport for a user
+    void activateViewport(bfc::Ref<Viewport> pViewport, uint32_t userId);
 
     template<typename T>
     void drawPropertyEditor(bfc::Ref<Level> const& pLevel, EntityID entityID, T * pValue) {
@@ -122,7 +125,7 @@ namespace engine {
     void drawEntityComponentProperties(bfc::Ref<Level> const & pLevel, EntityID entityID);
     void drawAddComponentMenu(bfc::Ref<Level> const & pLevel, EntityID targetEntityID);
 
-    void routeInputsToActiveViewport(bfc::Events * pEvents);
+    void routeInputsToActiveViewport(bfc::Events * pEvents, uint32_t gameUserId);
 
     class LevelEditorRenderingPlugin : public IRenderingPlugin {
     public:

@@ -124,6 +124,8 @@ namespace engine {
     , camera(&m_mouse, &m_keyboard) {
     m_mouse.attachTo(getEvents());
     m_keyboard.attachTo(getEvents());
+    static const uint32_t EditorUserID = std::numeric_limits<uint32_t>::max();
+    setUserId(EditorUserID);
   }
 
   LevelEditorViewport::LevelEditorViewport(bfc::graphics::CommandList * pCmdList) 
