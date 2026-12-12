@@ -17,20 +17,6 @@ namespace bfc {
     MouseAxis_Count,
   };
 
-  enum CursorIcon {
-    CursorIcon_None  = -1,
-    CursorIcon_Arrow = 0,
-    CursorIcon_TextInput,
-    CursorIcon_ResizeAll,
-    CursorIcon_ResizeNS,
-    CursorIcon_ResizeEW,
-    CursorIcon_ResizeNESW,
-    CursorIcon_ResizeNWSE,
-    CursorIcon_Hand,
-    CursorIcon_NotAllowed,
-    CursorIcon_Count,
-  };
-
   class BFC_API Mouse : public InputDevice {
   public:
     Mouse();
@@ -61,18 +47,4 @@ namespace bfc {
     std::shared_ptr<EventListener> m_pListener;
   };
 
-  /// Get the position of the cursor on the desktop.
-  BFC_API bfc::Vec2i getCursorPosition();
-
-  /// Set the position of the cursor on the deskop.
-  BFC_API void setCursorPosition(bfc::Vec2i position);
-
-  /// Set the active cursor icon.
-  BFC_API void setCursorIcon(CursorIcon icon);
-
-  /// Get the active cursor icon.
-  BFC_API CursorIcon getCursorIcon();
-
-  /// Set cursor visibility.
-  BFC_API void setCursorVisible(bool visible);
 } // namespace bfc

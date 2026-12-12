@@ -7,6 +7,11 @@
 using namespace bfc;
 
 namespace engine {
+  void EntityIDEditor::draw(LevelEditor* pEditor, bfc::Ref<Level> const& pLevel, EntityID entityID,
+    engine::EntityID * pID) {
+    pEditor->drawEntitySelector("", pID, pLevel.get());
+  }
+
   void NameEditor::draw(LevelEditor * pEditor, Ref<Level> const & pLevel, EntityID entityID, components::Name * pComponent) {
     ui::Input("Name", &pComponent->name);
   }

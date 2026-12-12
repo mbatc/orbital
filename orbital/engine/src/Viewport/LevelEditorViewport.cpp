@@ -1,6 +1,7 @@
 #include "LevelEditorViewport.h"
 #include "input/Keyboard.h"
 #include "input/Mouse.h"
+#include "platform/Window.h"
 #include "platform/KeyCode.h"
 #include "Rendering/DeferredRenderer.h"
 #include "ui/Context.h"
@@ -19,7 +20,6 @@ namespace engine {
       ypr.y -= change.y;
 
       if (!m_hasMouse) {
-        setCursorVisible(false);
         m_hasMouse = true;
       }
 
@@ -28,7 +28,6 @@ namespace engine {
       speedMultiplier *= mult;
     } else {
       if (m_hasMouse) {
-        setCursorVisible(true);
         m_hasMouse = false;
       }
     }
@@ -169,7 +168,7 @@ namespace engine {
     return ImGuizmo::Manipulate(bfc::math::begin(view), bfc::math::begin(proj), op, mode, bfc::math::begin(*pTransform));
   }
 
-  bool LevelEditorViewport::wantsInputCapture() {
-    return camera.wantMouseCapture();
+  InputCapture LevelEditorViewport::getInputCapture() {
+    return camera.wantMouseCapture() ? InputCapture_Mouse : InputCapture_None;
   }
 } // namespace engine

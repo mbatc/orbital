@@ -2,6 +2,7 @@
 #include "Levels/CoreComponents.h"
 #include "Levels/Level.h"
 #include "Rendering/DeferredRenderer.h"
+#include "platform/Window.h"
 
 using namespace bfc;
 
@@ -36,7 +37,7 @@ namespace engine {
         view.renderTarget = camera.renderTarget;
       }
 
-      view.viewport = {camera.viewportPosition, camera.viewportSize};
+      view.viewport = { camera.viewportPosition, camera.viewportSize };
 
       ret.pushBack(view);
     }
@@ -49,6 +50,22 @@ namespace engine {
       {"keyboard", &m_keyboard},
       {"mouse", &m_mouse},
     };
+  }
+
+  void GameViewport::activate() {
+    setCursorVisible(false);
+
+    Viewport::activate();
+  }
+
+  void GameViewport::deactivate() {
+    Viewport::deactivate();
+
+    setCursorVisible(true);
+  }
+
+  InputCapture GameViewport::getInputCapture() {
+    return InputCapture_Mouse | InputCapture_Keyboard;
   }
 
   const bfc::Mouse & GameViewport::getMouse() const {

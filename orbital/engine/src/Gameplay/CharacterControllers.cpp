@@ -31,6 +31,8 @@ namespace engine {
   void CharacterContollerLevelSystem::update(engine::Level * pLevel, bfc::Timestamp dt) {
     for (auto& [controller, transform] :
       pLevel->getView<ThirdPersonCharacterController, Transform>()) {
+      
+      Transform *pCameraTransform = pLevel->tryGet<Transform>(controller.camera);
 
       // Move character
       const bfc::Vec3d velocity = bfc::Vec3d(
@@ -47,8 +49,13 @@ namespace engine {
 
       Vec3 ypr = math::quatToYawPitch(transform.orientation());
       ypr.x += inputs::value("look.x");
-      ypr.y += inputs::value("look.y");
+      // ypr.y += 
       transform.setYpr(ypr);
+      if (pCameraTransform != nullptr) {
+        Vec3 cameraYpr = math::quatToYawPitch(pCameraTransform->orientation());
+        cameraYpr.y += inputs::value("look.y");
+        pCameraTransform->setYpr(cameraYpr);
+      }
 
       // Move camera
       // auto &cameraTransform = pLevel->get<components::Transform>(controller.camera);

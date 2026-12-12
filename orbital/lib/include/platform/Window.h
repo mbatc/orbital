@@ -74,7 +74,45 @@ namespace bfc {
     };
 
     BFC_API MessageBoxButton errorMessageBox(char const* title, char const* message);
-  }
+  } // namespace platform
+
+  enum CursorIcon {
+    CursorIcon_None  = -1,
+    CursorIcon_Arrow = 0,
+    CursorIcon_TextInput,
+    CursorIcon_ResizeAll,
+    CursorIcon_ResizeNS,
+    CursorIcon_ResizeEW,
+    CursorIcon_ResizeNESW,
+    CursorIcon_ResizeNWSE,
+    CursorIcon_Hand,
+    CursorIcon_NotAllowed,
+    CursorIcon_Count,
+  };
+
+  /// Get the position of the cursor on the desktop.
+  BFC_API Vec2i getCursorPosition();
+
+  /// Set the position of the cursor on the deskop.
+  BFC_API void setCursorPosition(bfc::Vec2i position);
+
+  /// Lock the cursor to the current position
+  BFC_API void lockCursor(bool locked);
+
+  /// Is the cursor locked to the current position
+  BFC_API bool isCursorLocked();
+
+  /// Is the cursor locked to the current position
+  BFC_API Vec2i getCursorLockedPosition();
+
+  /// Set the active cursor icon.
+  BFC_API void setCursorIcon(CursorIcon icon);
+
+  /// Get the active cursor icon.
+  BFC_API CursorIcon getCursorIcon();
+
+  /// Set cursor visibility.
+  BFC_API void setCursorVisible(bool visible);
 
   namespace events {
     // Window events
@@ -164,8 +202,9 @@ namespace bfc {
 
     struct MousePosition {
       platform::Window * pWindow  = nullptr;
-      Vec2 position = Vec2(0);
-      Timestamp ts;
+      Vec2               position = Vec2(0);
+      Timestamp          ts = 0;
+      bool               relative = false; // True if cursor is locked.
     };
   }
 }

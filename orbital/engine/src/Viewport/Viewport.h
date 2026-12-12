@@ -10,6 +10,21 @@ namespace bfc {
 }
 
 namespace engine {
+  enum InputCapture {
+    InputCapture_None        = 1 << 0,
+    InputCapture_MouseLocked = 1 << 1,
+    InputCapture_MouseHidden = 1 << 2,
+    InputCapture_Mouse       = (int)InputCapture_MouseLocked | (int)InputCapture_MouseHidden,
+    InputCapture_Keyboard    = 1 << 3,
+  };
+}
+
+namespace bfc {
+  template<>
+  struct enable_bitwise_operators<engine::InputCapture> : sfinae_true {};
+} // namespace bfc
+
+namespace engine {
   class Level;
   class Viewport {
   public:
@@ -50,9 +65,13 @@ namespace engine {
     virtual bfc::Map<bfc::String, bfc::InputDevice*> getInputDevices() = 0;
 
     /// If the viewport wants to keep capturing inputs
-    virtual bool wantsInputCapture() {
-      return false;
+    virtual InputCapture getInputCapture() {
+      return InputCapture_None;
     }
+
+    virtual void activate();
+
+    virtual void deactivate();
 
   private:
     RenderScene m_renderScene;

@@ -47,7 +47,7 @@ namespace engine {
     };
 
     template<typename T>
-    class ComponentEditor : public IPropertyEditor {
+    class PropertyEditor : public IPropertyEditor {
     public:
       virtual bfc::type_index type() override final {
         return bfc::TypeID<T>();

@@ -1,4 +1,5 @@
 #include "platform/Window.h"
+#include "input/Mouse.h"
 
 #ifdef BFC_WINDOWS
 
@@ -8,8 +9,11 @@
 #include <windowsx.h>
 
 namespace bfc {
+  static bool      g_cursorLocked         = false; // TODO: Per window?
+  static bfc::Vec2 g_cursorLockedPosition = {0, 0};
+
   namespace platform {
-    Map<void *, Window *> g_handleToWindow;
+    static Map<void *, Window *> g_handleToWindow;
 
     static void GetWin32Style(WindowStyle style, DWORD * pWinStyle, DWORD * pWinStyleEx) {
       *pWinStyle   = 0;
@@ -271,7 +275,20 @@ namespace bfc {
         case WM_KEYDOWN: pEvents->broadcast(events::KeyDown{&window, GetKeyCode(wParam), ts}); break;
         case WM_KEYUP: pEvents->broadcast(events::KeyUp{&window, GetKeyCode(wParam), ts}); break;
         case WM_CHAR: pEvents->broadcast(events::Character{&window, (char)wParam, ts}); break;
-        case WM_MOUSEMOVE: pEvents->broadcast(events::MousePosition{&window, Vec2(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)), ts}); break;
+        case WM_MOUSEMOVE: {
+          Vec2 cursorCoord = Vec2(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+
+          if (g_cursorLocked) {
+            Vec2 screenCoord = window.clientToScreen(cursorCoord);
+            Vec2 delta       = screenCoord - g_cursorLockedPosition;
+            if (math::any(math::greaterThan(math::abs(delta), Vec2(math::epsilon<float>())))) {
+              pEvents->broadcast(events::MousePosition{&window, delta, ts, true});
+              setCursorPosition(g_cursorLockedPosition);
+            }
+          } else {
+            pEvents->broadcast(events::MousePosition{&window, cursorCoord, ts, false});
+          }
+        } break;
         case WM_LBUTTONUP: pEvents->broadcast(events::MouseUp{&window, MouseButton_Left, ts}); break;
         case WM_LBUTTONDOWN: pEvents->broadcast(events::MouseDown{&window, MouseButton_Left, ts}); break;
         case WM_RBUTTONUP: pEvents->broadcast(events::MouseUp{&window, MouseButton_Right, ts}); break;
@@ -391,6 +408,70 @@ namespace bfc {
       return MessageBoxButton_Unknown;
     }
   } // namespace platform
+
+  void lockCursor(bool locked) {
+    if (locked && !g_cursorLocked) {
+      g_cursorLockedPosition = getCursorPosition();
+    }
+    g_cursorLocked = locked;
+  }
+
+  bool isCursorLocked() {
+    return g_cursorLocked;
+  }
+
+  Vec2i getCursorLockedPosition() {
+    return g_cursorLockedPosition;
+  }
+
+  Vec2i getCursorPosition() {
+    POINT p;
+    ::GetCursorPos(&p);
+    return {p.x, p.y};
+  }
+
+  void setCursorPosition(Vec2i position) {
+    ::SetCursorPos(position.x, position.y);
+  }
+
+  static HICON sysIcons[CursorIcon_Count] = {
+    LoadCursor(NULL, IDC_ARROW),    // CursorIcon_Arrow = 0,
+    LoadCursor(NULL, IDC_IBEAM),    // CursorIcon_TextInput,
+    LoadCursor(NULL, IDC_SIZEALL),  // CursorIcon_ResizeAll,
+    LoadCursor(NULL, IDC_SIZENS),   // CursorIcon_ResizeNS,
+    LoadCursor(NULL, IDC_SIZEWE),   // CursorIcon_ResizeEW,
+    LoadCursor(NULL, IDC_SIZENESW), // CursorIcon_ResizeNESW,
+    LoadCursor(NULL, IDC_SIZENWSE), // CursorIcon_ResizeNWSE,
+    LoadCursor(NULL, IDC_HAND),     // CursorIcon_Hand,
+    LoadCursor(NULL, IDC_CROSS)     // CursorIcon_NotAllowed,
+  };
+
+  void setCursorIcon(CursorIcon icon) {
+    SetCursor(sysIcons[icon]);
+  }
+
+  CursorIcon getCursorIcon() {
+    HICON hIcon = GetCursor();
+    for (int64_t i = 0; i < CursorIcon_Count; ++i) {
+      if (sysIcons[i] == hIcon) {
+        return (CursorIcon)i;
+      }
+    }
+    return CursorIcon_None;
+  }
+
+  void setCursorVisible(bool visible) {
+    CURSORINFO info = {0};
+    info.cbSize     = sizeof(CURSORINFO);
+    GetCursorInfo(&info);
+    bool isVisible = (info.flags & CURSOR_SHOWING) == CURSOR_SHOWING;
+    if (isVisible && !visible)
+      while (::ShowCursor(visible) >= 0)
+        ;
+    else if (!isVisible && visible)
+      while (::ShowCursor(visible) < 0)
+        ;
+  }
 } // namespace bfc
 
 #endif

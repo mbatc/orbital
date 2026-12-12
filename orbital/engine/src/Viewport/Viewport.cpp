@@ -1,4 +1,5 @@
 #include "Viewport.h"
+#include "Input.h"
 #include "Rendering/DeferredRenderer.h"
 #include "Rendering/RenderScene.h"
 
@@ -71,5 +72,17 @@ namespace engine {
 
   void Viewport::setUserId(uint32_t id) {
     m_assignedUserId = id;
+  }
+
+  void Viewport::activate() {
+    for (auto [name, pDevice] : getInputDevices()) {
+      inputs::setInputDevice(name, pDevice, getUserId());
+    }
+  }
+
+  void Viewport::deactivate() {
+    for (auto [name, pDevice] : getInputDevices()) {
+      inputs::setInputDevice(name, nullptr, getUserId());
+    }
   }
 } // namespace engine

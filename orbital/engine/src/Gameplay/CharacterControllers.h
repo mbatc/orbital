@@ -28,7 +28,11 @@ namespace components {
       }
 
       static constexpr auto reflect() {
-        return bfc::makeReflection<ThirdPersonCharacterController>(BFC_REFLECT(ThirdPersonCharacterController, camera));
+        return bfc::makeReflection<ThirdPersonCharacterController>(
+          BFC_REFLECT(ThirdPersonCharacterController, camera),
+          BFC_REFLECT(ThirdPersonCharacterController, cameraOffset),
+          BFC_REFLECT(ThirdPersonCharacterController, cameraForward)
+        );
       }
     };
   };

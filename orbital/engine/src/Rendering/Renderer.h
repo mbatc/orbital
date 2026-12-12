@@ -206,5 +206,5 @@ namespace engine {
 
 namespace bfc {
   template<>
-  struct enable_bitwise_operators<engine::RenderView::Filter> : std::true_type{};
+  struct enable_bitwise_operators<engine::RenderView::Filter> : std::true_type {};
 }

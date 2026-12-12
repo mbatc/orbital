@@ -42,7 +42,10 @@ namespace bfc {
 
     for (AxisEvent const & ev : m_axisEvents) {
       Axis & axis = m_axes[ev.index];
-      axis.value  = ev.value;
+      if (ev.relative)
+        axis.value += ev.value;
+      else
+        axis.value = ev.value;
     }
 
     for (Axis & axis : m_axes) {
@@ -109,10 +112,12 @@ namespace bfc {
     m_buttonEvents.pushBack(ev);
   }
 
-  void InputDevice::updateAxis(int64_t index, float val) {
+  void InputDevice::updateAxis(int64_t index, float val, Timestamp ts, bool relative) {
     AxisEvent ev;
-    ev.index = index;
-    ev.value = val;
+    ev.index    = index;
+    ev.value    = val;
+    ev.relative = relative;
+    ev.ts       = ts;
     m_axisEvents.pushBack(ev);
   }
 }

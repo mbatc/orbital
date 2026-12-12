@@ -68,16 +68,6 @@ namespace engine {
         return true;
       }
 
-      template<typename T>
-      bfc::SerializedObject operator()(bfc::Ref<T> const & pAsset) {
-        return m_pSerializer->writeAsset(pAsset);
-      }
-
-      template<typename T>
-      bfc::SerializedObject operator()(engine::EntityID const & id) {
-        return m_pSerializer->writeEntityID(id, *m_pWritingLevel);
-      }
-
       EntityID entity() const {
         return m_entity;
       }
@@ -112,9 +102,8 @@ namespace engine {
         return m_pSerializer->writeAsset(pAsset);
       }
 
-      template<typename T>
       bfc::SerializedObject operator()(engine::EntityID const & id) {
-        return m_pSerializer->writeEntityID(id, *m_pWritingLevel);
+        return m_pSerializer->writeEntityID(id, *m_pLevel);
       }
 
       EntityID entity() const {

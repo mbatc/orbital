@@ -3,7 +3,7 @@
 #include "Behaviours.h"
 
 namespace engine {
-  class BehavioursEditor : public LevelEditor::ComponentEditor<components::Behaviours> {
+  class BehavioursEditor : public LevelEditor::PropertyEditor<components::Behaviours> {
   public:
     virtual void draw(LevelEditor * pEditor, bfc::Ref<Level> const & pLevel, EntityID entityID,
                       components::Behaviours * pScripts) override;

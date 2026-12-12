@@ -22,6 +22,11 @@ namespace engine {
     bfc::Mouse &    getMouse();
     bfc::Keyboard & getKeyboard();
 
+    void activate() override;
+    void deactivate() override;
+
+    InputCapture getInputCapture() override;
+
   private:
     bfc::Mouse    m_mouse;
     bfc::Keyboard m_keyboard;

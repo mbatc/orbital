@@ -45,18 +45,18 @@ namespace bfc {
 
     m_pListener->on<events::MousePosition>(
         [this](events::MousePosition const& e) {
-          updateAxis(MouseAxis_X, e.position.x);
-          updateAxis(MouseAxis_Y, e.position.y);
+          updateAxis(MouseAxis_X, e.position.x, e.ts, e.relative);
+          updateAxis(MouseAxis_Y, e.position.y, e.ts, e.relative);
           return false;
         });
 
     m_pListener->on<events::MouseScroll>(
         [this](events::MouseScroll const& e) {
           if (e.horizontal) {
-            updateAxis(MouseAxis_ScrollX, e.amount);
+            updateAxis(MouseAxis_ScrollX, e.amount, e.ts, true);
           }
           else {
-            updateAxis(MouseAxis_Scroll, e.amount);
+            updateAxis(MouseAxis_Scroll, e.amount, e.ts, true);
           }
           return false;
         });

@@ -51,7 +51,7 @@ namespace bfc {
     Timestamp getTimeDown(int64_t index) const;
 
     void updateButton(int64_t index, bool isDown, Timestamp ts);
-    void updateAxis(int64_t index, float val);
+    void updateAxis(int64_t index, float val, Timestamp ts, bool relative);
 
   private:
     struct ButtonEvent {
@@ -62,8 +62,10 @@ namespace bfc {
     Vector<ButtonEvent> m_buttonEvents;
 
     struct AxisEvent {
-      int64_t index;
-      float   value;
+      int64_t   index;
+      float     value;
+      Timestamp ts;
+      bool      relative;
     };
     Vector<AxisEvent> m_axisEvents;
 

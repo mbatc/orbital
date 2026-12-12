@@ -30,7 +30,7 @@ using namespace bfc;
 
 namespace engine {
   template<typename T>
-  class DefaultPropertyEditor : public LevelEditor::ComponentEditor<T> {
+  class DefaultPropertyEditor : public LevelEditor::PropertyEditor<T> {
   public:
     virtual void draw(LevelEditor * pEditor, bfc::Ref<Level> const& pLevel, EntityID entityID, T * pValue) {
       ui::Input("", pValue);
@@ -162,6 +162,8 @@ namespace engine {
     addPropertyEditor<DefaultPropertyEditor<Vec4i64>>();
     addPropertyEditor<DefaultPropertyEditor<Vec4u64>>();
 
+    addPropertyEditor<EntityIDEditor>();
+
     addPropertyEditor<NameEditor>();
     addPropertyEditor<TransformEditor>();
     addPropertyEditor<CameraEditor>();
@@ -258,6 +260,7 @@ namespace engine {
 
   void LevelEditor::routeInputsToActiveViewport(Events * pEvents, uint32_t gameUserId) {
     bool viewportWantsInput = false;
+
     if (m_gameViewportWantsInput) {
       activateViewport(m_pGameViewport, gameUserId);
       viewportWantsInput = m_gameViewportWantsInput;
@@ -266,13 +269,18 @@ namespace engine {
       viewportWantsInput = m_editorViewportWantsInput;
     }
 
-    if (!m_pActiveViewport->wantsInputCapture()) {
+    InputCapture cap = InputCapture_None;
+    if (m_pActiveViewport->getUserId() == gameUserId || m_pActiveViewport->getUserId() == EditorUserID) {
       if (!viewportWantsInput || ImGui::GetIO().WantCaptureKeyboard) {
         m_pActiveViewport->getEvents()->stopListening(pEvents);
       } else {
         m_pActiveViewport->getEvents()->listenTo(pEvents);
+        cap = m_pActiveViewport->getInputCapture();
       }
     }
+
+    setCursorVisible((cap & InputCapture_MouseHidden) == 0);
+    lockCursor((cap & InputCapture_MouseLocked) == InputCapture_MouseLocked);
   }
 
   bool LevelEditor::drawEntitySelector(bfc::StringView const & name, EntityID * pEntityID, Level * pLevel) {
@@ -398,15 +406,11 @@ namespace engine {
     BFC_LOG_INFO("LevelEditor", "Mapping input devices from new viewport to the input subsystem");
 
     if (m_pActiveViewport != nullptr) {
-      for (auto [name, pDevice] : m_pActiveViewport->getInputDevices()) {
-        inputs::setInputDevice(name, nullptr, m_pActiveViewport->getUserId());
-      }
+      m_pActiveViewport->deactivate();
     }
 
     if (pNewViewport != nullptr && pNewViewport->getUserId() == userId) {
-      for (auto [name, pDevice] : pNewViewport->getInputDevices()) {
-        inputs::setInputDevice(name, pDevice, pNewViewport->getUserId());
-      }
+      pNewViewport->activate();
     }
 
     m_pActiveViewport = pNewViewport;
@@ -499,7 +503,7 @@ namespace engine {
     if (m_gameViewportSize.y <= 0)
       m_gameViewportSize.y = 1;
     ImGui::Image(m_pGameViewportRenderTarget->getColour(0).texture, m_gameViewportSize, ImVec2(0, 1), ImVec2(1, 0));
-    m_gameViewportWantsInput = ImGui::IsWindowHovered();
+    m_gameViewportWantsInput = ImGui::IsWindowFocused();
     ImGui::End();
     ImGui::PopStyleVar();
   }
@@ -853,8 +857,10 @@ namespace engine {
       pEditor->_draw(this, pLevel, entityID, instance.data());
     } else {
       for (auto & member : instance.members()) {
+        ImGui::PushID(member.c_str());
         ImGui::Text("%s", member.c_str());
         drawPropertyEditor(pLevel, entityID, instance.get(member));
+        ImGui::PopID();
       }
     }
   }

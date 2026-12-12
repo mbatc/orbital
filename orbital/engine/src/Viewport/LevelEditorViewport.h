@@ -70,7 +70,7 @@ namespace engine {
 
     bool manipulate(bfc::Mat4 *pTransform, ImGuizmo::OPERATION op, ImGuizmo::MODE mode);
 
-    bool wantsInputCapture() override;
+    InputCapture getInputCapture() override;
 
     EditorCamera camera;
 
